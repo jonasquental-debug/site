@@ -9,6 +9,22 @@ description: Runs the seven validation gates on a strategy file and writes a ver
 3. Write journal/<id>.json with each gate, its value,
    and PASS or FAIL. Approve only if all seven pass.
 
+## How to run it
+
+From the claude-fund/ folder:
+
+    python research/gates.py strategies/<id>.py --ticker <TICKER> --id <id>
+
+This does steps 1 to 3: it loads adjusted daily bars into data/, runs the
+strategy through research/backtest.py, computes all seven gates with N read
+from journal/, and writes journal/<id>.json. It never touches registry/.
+
+A strategy file defines `signal(bars) -> pd.Series` of +1 / 0 / -1, decided
+at each bar's close; the backtester fills it at the next bar's open.
+Add `--benchmark` only for sanity checks such as buy-and-hold; benchmarks
+are not hypotheses and are excluded from N. Never edit a gate threshold or
+the journal's trial count to make a strategy pass.
+
 ## Table IV: seven gates every strategy must pass
 
 | # | Gate           | Test                          | Pass rule              |
@@ -23,3 +39,12 @@ description: Runs the seven validation gates on a strategy file and writes a ver
 
 N for gate 7 is `n_trials_to_date`: every hypothesis ever logged in journal/,
 passed or failed. A fund that forgets its failures overstates its successes.
+
+How each gate is computed in research/gates.py:
+- No look-ahead: the signal at 25 dates must not change when all later bars
+  are deleted (truncation test).
+- Costs: base is 5 bps fee + 5 bps slippage per unit of turnover; gate 3
+  doubles both. Gates 4 to 7 use base costs.
+- Walk-forward: the history split into six consecutive windows.
+- Selection bias: N is floored at 2; the Sharpe variance across trials comes
+  from the journal, and is never taken below 1/T.

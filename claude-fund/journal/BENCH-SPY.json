@@ -1,0 +1,81 @@
+{
+  "id": "BENCH-SPY",
+  "kind": "benchmark",
+  "author": "validator",
+  "strategy": "research/benchmarks/buy_and_hold.py",
+  "inputs": [
+    "data/SPY_daily.parquet"
+  ],
+  "data_sha256": "bc3b443f873be7ef659e308cdd005600a9f31c711956a4fc1e2ff215c5f72688",
+  "summary": {
+    "start": "1993-01-29",
+    "end": "2026-12-03",
+    "years": 33.8,
+    "sharpe": 0.64,
+    "annual_return": 0.1063,
+    "annual_vol": 0.1843,
+    "max_drawdown": -0.5542,
+    "unseen_from": "2016-10-04",
+    "walk_forward_returns": [
+      1.6224,
+      0.1666,
+      0.1402,
+      1.069,
+      1.1955,
+      0.9228
+    ],
+    "n_trials_to_date": 1,
+    "sr_var_used": 0.00011737089201877934
+  },
+  "sr_daily": 0.04037199161341968,
+  "gates": [
+    {
+      "gate": "No look-ahead",
+      "rule": "shift test passes",
+      "value": "pass",
+      "result": "PASS"
+    },
+    {
+      "gate": "Sample size",
+      "rule": "round-trip trades >= 100",
+      "value": 0,
+      "result": "FAIL"
+    },
+    {
+      "gate": "Costs",
+      "rule": "profitable at fees+slippage x2",
+      "value": "+2943.8% total",
+      "result": "PASS"
+    },
+    {
+      "gate": "Unseen data",
+      "rule": "Sharpe >= 0.5 on last 30%",
+      "value": 0.88,
+      "result": "PASS"
+    },
+    {
+      "gate": "Walk-forward",
+      "rule": "profitable in 5 of 6 windows",
+      "value": "6 of 6",
+      "result": "PASS"
+    },
+    {
+      "gate": "Significance",
+      "rule": "t-statistic > 3.0",
+      "value": 3.73,
+      "result": "PASS"
+    },
+    {
+      "gate": "Selection bias",
+      "rule": "deflated Sharpe >= 0.95",
+      "value": 0.999,
+      "result": "PASS"
+    }
+  ],
+  "verdict": "REJECT",
+  "failed_gate": "Sample size",
+  "failed_gates": [
+    "Sample size"
+  ],
+  "ts": "2026-12-07T13:10:56Z"
+}
